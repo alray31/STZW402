@@ -5,32 +5,24 @@
 blueprint:
   name: Stelpro Ki Z-Wave - Outdoor Temperature
   description: |
-    **English:**
-    *This automation does the following:*
-  
-    - Retrieves the outdoor temperature from the selected sensor.
-    - Sends the outdoor temperature to the Stelpro Ki Z-Wave thermostat **(Model STZW402+ only)**.
-    - Updates the display automatically when the outdoor temperature changes.
-    - Target product reference: https://products.z-wavealliance.org/products/1603
-    - Do not use this blueprint for other thermostat models
-    - EXT temperature mode must be enabled from the thermostat advanced settings menu. Refer to manufacturer instructions:
-    - https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf
-    - Note that the first outdoor temperature sync on the thermostat display will occur once the outdoor temperature sensor changes its value for the first time after this automation is set up.
-    - Version 1.0 https://github.com/alray31/STZW402
+    **English**
 
-    **Francais:**
-    *Cette automatisation effectue les actions suivantes:*  
+    Shows the outdoor temperature on Stelpro Ki Z-Wave thermostats and updates it whenever the sensor changes. The sensor's unit (°C or °F) is detected automatically.
 
-    - Récupère la température extérieure depuis le capteur sélectionné.  
-    - Envoie la température extérieure au thermostat Stelpro Ki Z-Wave **(modèle STZW402+ uniquement)**.  
-    - Met à jour l'affichage automatiquement lorsque la température extérieure change.  
-    - Référence du produit cible : https://products.z-wavealliance.org/products/1603  
-    - Ne pas utiliser ce blueprint pour d'autres modèles de thermostats.  
-    - Le mode température EXT doit être activé depuis le menu des paramètres avancés du thermostat. Consultez les instructions du fabricant :  
-    - https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf  
-    - Notez que la première synchronisation de la température extérieure sur l'affichage du thermostat aura lieu une fois que le capteur de température extérieure aura changé de valeur pour la première fois après la configuration de cette automatisation.
-    - Version 1.0 https://github.com/alray31/STZW402 
-  
+    - **[STZW402+](https://products.z-wavealliance.org/products/1603) only.** Do not use with other models.
+    - **Enable EXT temperature mode** in the thermostat's advanced settings ([manual](https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf)).
+    - The temperature is sent as soon as the automation is saved, on every change, and at least once an hour (the thermostat stops displaying it after 4 hours without an update).
+
+    **Français**
+
+    Affiche la température extérieure sur les thermostats Stelpro Ki Z-Wave et la met à jour à chaque changement du capteur. L'unité du capteur (°C ou °F) est détectée automatiquement.
+
+    - **[STZW402+](https://products.z-wavealliance.org/products/1603) seulement.** Ne pas utiliser avec d'autres modèles.
+    - **Activez le mode température EXT** dans les paramètres avancés du thermostat ([manuel](https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf)).
+    - La température est envoyée dès l'enregistrement de l'automatisation, à chaque changement, et au moins une fois par heure (le thermostat cesse de l'afficher après 4 heures sans mise à jour).
+
+    Version 1.1 · [GitHub](https://github.com/alray31/STZW402)
+
   author: Alain Raymond
   domain: automation
   homeassistant:
@@ -75,11 +67,22 @@ blueprint:
 triggers:
   - trigger: state
     entity_id: !input out_temp
+  # Send right away when the automation is created or saved
+  - trigger: event
+    event_type: automation_reloaded
+  # Resend every hour: the thermostat clears the display after 4 h without an update
+  - trigger: time_pattern
+    hours: "/1"
 
 
 actions:
   - variables:
       outdoor_temp: !input out_temp
+      # Z-Wave scale: 0 = Celsius, 1 = Fahrenheit
+      temp_scale: "{{ 1 if state_attr(outdoor_temp, 'unit_of_measurement') == '°F' else 0 }}"
+  # Do not send anything if the sensor is unavailable or unknown
+  - condition: template
+    value_template: "{{ is_number(states(outdoor_temp)) }}"
   - action: zwave_js.invoke_cc_api
     target:
       entity_id: !input target_climate
@@ -88,6 +91,6 @@ actions:
       method_name: sendReport
       parameters:
         - 1
-        - 0
-        - "{{ states(outdoor_temp) | round(2, default=99) }}"
+        - "{{ temp_scale }}"
+        - "{{ states(outdoor_temp) | round(2) }}"
       endpoint: 0
