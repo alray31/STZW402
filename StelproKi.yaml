@@ -9,16 +9,16 @@ blueprint:
 
     Shows the outdoor temperature on Stelpro Ki Z-Wave thermostats and updates it whenever the sensor changes. The sensor's unit (°C or °F) is detected automatically.
 
-    - **[STZW402+](https://products.z-wavealliance.org/products/1603) only.** Do not use with other models.
-    - **Enable EXT temperature mode** in the thermostat's advanced settings ([manual](https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf)).
+    - **[STZW402+](https://products.z-wavealliance.org/z-wave-product/ki-electronic-thermostat-for-smart-home/) only.** Do not use with other models.
+    - **Enable EXT temperature mode** in the thermostat's advanced settings ([manual](https://github.com/alray31/STZW402/blob/main/INS_STZW402_1215_EN.pdf)).
     - The temperature is sent as soon as the automation is saved, on every change, and at least once an hour (the thermostat stops displaying it after 4 hours without an update).
 
     **Français**
 
     Affiche la température extérieure sur les thermostats Stelpro Ki Z-Wave et la met à jour à chaque changement du capteur. L'unité du capteur (°C ou °F) est détectée automatiquement.
 
-    - **[STZW402+](https://products.z-wavealliance.org/products/1603) seulement.** Ne pas utiliser avec d'autres modèles.
-    - **Activez le mode température EXT** dans les paramètres avancés du thermostat ([manuel](https://products.z-wavealliance.org/ProductManual/File?folder=&filename=MarketCertificationFiles/1603/INS_STZW402_1215_EN.pdf)).
+    - **[STZW402+](https://products.z-wavealliance.org/z-wave-product/ki-electronic-thermostat-for-smart-home/) seulement.** Ne pas utiliser avec d'autres modèles.
+    - **Activez le mode température EXT** dans les paramètres avancés du thermostat ([manuel](https://github.com/alray31/STZW402/blob/main/INS_STZW402_1215_EN.pdf)).
     - La température est envoyée dès l'enregistrement de l'automatisation, à chaque changement, et au moins une fois par heure (le thermostat cesse de l'afficher après 4 heures sans mise à jour).
 
     Version 1.1 · [GitHub](https://github.com/alray31/STZW402)
